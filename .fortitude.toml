@@ -12,6 +12,7 @@ line-length=140
     "C092", # procedure-not-in-module
     "C122", # intrinsic-module
     "C131", # missing-accessibility-statement
+    "MOD051", # superfluous save at module level
     "S233", # keyword-case
     "S291", # leading-decimal-point
 ]
