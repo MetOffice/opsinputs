@@ -542,7 +542,7 @@ end subroutine opsinputs_cxwriter_post
 !> This code has been extracted to a separate subroutine to make it possible to declare Retained as
 !> an automatic array (since the number of observations is now known).
 subroutine opsinputs_cxwriter_post_internal(self, ObsSpace, Flags)
-USE mpl, ONLY: &
+use mpl, only: &
           gc_int_kind, mpl_integer
 implicit none
 
@@ -795,7 +795,7 @@ end subroutine opsinputs_cxwriter_addrequiredgeovars
 !>
 !> This includes the number of observations and the validity time.
 subroutine opsinputs_cxwriter_initialiseobservations(self, Ob, ObsSpace)
-use mpl, ONLY: gc_int_kind
+use mpl, only: gc_int_kind
 implicit none
 
 ! Subroutine arguments:
