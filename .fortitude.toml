@@ -10,7 +10,11 @@ line-length=140
     "C072", # assumed-size-character-intent
     "C091", # external-procedure
     "C092", # procedure-not-in-module
+    "C122", # intrinsic-module
     "C131", # missing-accessibility-statement
+    "MOD051", # superfluous save at module level
+    "S233", # keyword-case
+    "S291", # leading-decimal-point
 ]
 "deps/ops/public/GenMod_Platform/**" = [
     "C002", # interface-implicit-typing
