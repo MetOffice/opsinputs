@@ -7,7 +7,7 @@ use opsinputs_fill_mod, only: opsinputs_fill_varnames_with_channels
 use opsinputs_utils_mod, only: max_varname_with_channel_length
 implicit none
 
-integer(c_int), parameter :: channels(3) = [3_c_int, 7_c_int, 11_c_int]
+integer(c_int), parameter :: channels(3) = [integer(c_int) :: 3, 7, 11]
 integer(c_int), parameter :: no_channels(0) = [integer(c_int) ::]
 character(len=max_varname_with_channel_length), parameter :: suffixed_names(3) = &
   [character(len=max_varname_with_channel_length) :: "pressure_3", "pressure_7", "pressure_11"]
