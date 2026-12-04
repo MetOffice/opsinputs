@@ -129,6 +129,33 @@ And here is a YAML snippet demonstrating the use of `CxWriter`.
 
 Further YAML files illustrating the use of these filters can be found in the `test/testinput` folder.
 
+Copying precomputed H(x)
+-----------------------
+
+The `CopyObsOperator` observation operator copies precomputed values from the
+lowercase `hofx` group in the ObsSpace into the simulated H(x) vector used by OPS.
+It uses the `simulated variables` list (the assimilated variables), including any
+selected channels, and requires no GeoVaLs. Missing values are preserved; an absent
+`hofx/<variable>` raises an error rather than falling back to observed values.
+
+```yaml
+obs space:
+  name: Surface
+  obsdatain:
+    engine:
+      type: H5File
+      obsfile: observations_with_hofx.nc4
+  simulated variables: [airTemperature, relativeHumidity]
+obs operator:
+  name: CopyObsOperator
+```
+
+Applications linking `opsinputs` must include
+`opsinputs/instantiateObsOperatorFactory.h` and call
+`opsinputs::instantiateObsOperatorFactory()` before parsing observation-operator
+parameters or creating operators. This appends `CopyObsOperator` to UFO's available
+observation operators without replacing the existing ones. Repeated calls are safe.
+
 Development
 ===========
 

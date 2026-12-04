@@ -938,6 +938,15 @@ ADD_WRITER_TEST(NAME     cxwriter_ukvnamelist_radar_reflectivity
 
 ### Tests of auxiliary classes
 
+list( APPEND opsinputs_test_input copyobsoperator.yaml )
+list( APPEND opsinputs_test_data 001_VarField_pstar.nc4 varobs_globalnamelist_scatwind.nc4 )
+ecbuild_add_test( TARGET  ${PROJECT_NAME}_copyobsoperator
+                  SOURCES mains/TestCopyObsOperator.cc
+                  ARGS    "testinput/copyobsoperator.yaml"
+                  ENVIRONMENT OOPS_TRAPFPE=1
+                  MPI     1
+                  LIBS    ${PROJECT_NAME} )
+
 list( APPEND opsinputs_test_input empty.yaml )
 ecbuild_add_test( TARGET  ${PROJECT_NAME}_mpiexceptionsynchronizer
                   SOURCES mains/TestMPIExceptionSynchronizer.cc
