@@ -2079,9 +2079,12 @@ type(datetime), intent(in)                         :: ReferenceTime
 
 ! Local declarations:
 integer(c_int64_t)                                 :: VarValue(JediToOpsLayoutMapping % NumJediObs)
-integer                                            :: i
+integer(c_int64_t)                                 :: MissingInt64
+integer                                            :: i, iJediObs
 
 ! Body:
+
+MissingInt64 = missing_value(0_c_int64_t)
 
 if (obsspace_has(ObsSpace, JediVarGroup, JediVarName)) then
   ! Retrieve data from JEDI
@@ -2092,14 +2095,13 @@ if (obsspace_has(ObsSpace, JediVarGroup, JediVarName)) then
   call Ops_Alloc(Hdr, OpsVarName, JediToOpsLayoutMapping % NumOpsObs, Real1)
   do i = 1, JediToOpsLayoutMapping % NumOpsObs
     if (JediToOpsLayoutMapping % ConvertRecordsToMultilevelObs) then
-      if (JediToOpsLayoutMapping % RecordStarts(i + 1) > JediToOpsLayoutMapping % RecordStarts(i)) then
-        ! This record is non-empty. Use the first location from that record.
-        Real1(i) = VarValue(JediToOpsLayoutMapping % LocationsOrderedByRecord( &
-                              JediToOpsLayoutMapping % RecordStarts(i)))
-      end if
+      if (JediToOpsLayoutMapping % RecordStarts(i + 1) <= JediToOpsLayoutMapping % RecordStarts(i)) cycle
+      ! This record is non-empty. Use the first location from that record.
+      iJediObs = JediToOpsLayoutMapping % LocationsOrderedByRecord(JediToOpsLayoutMapping % RecordStarts(i))
     else
-      Real1(i) = VarValue(i)
+      iJediObs = i
     end if
+    if (VarValue(iJediObs) /= MissingInt64) Real1(i) = VarValue(iJediObs)
   end do
 end if
 end subroutine opsinputs_fill_filltimeoffsets
@@ -2160,13 +2162,13 @@ type(datetime), intent(in)                      :: ReferenceTime
 
 ! Local declarations:
 integer(c_int64_t)                              :: VarValue(NumObs)
-real(kind=c_double)                             :: MissingDouble
+integer(c_int64_t)                              :: MissingInt64
 character(len=max_varname_with_channel_length)  :: JediVarNamesWithChannels(max(size(Channels), 1))
 integer                                         :: iChannel
 
 ! Body:
 
-MissingDouble = missing_value(0.0_c_double)
+MissingInt64 = missing_value(0_c_int64_t)
 
 JediVarNamesWithChannels = opsinputs_fill_varnames_with_channels( &
   JediVarName, Channels, JediVarHasChannels)
@@ -2187,7 +2189,7 @@ if (obsspace_has(ObsSpace, JediVarGroup, JediVarNamesWithChannels(1))) then
     end if
 
     ! Fill the OPS data structures
-    where (VarValue /= MissingDouble)
+    where (VarValue /= MissingInt64)
       Real2(:, iChannel) = VarValue
     end where
   end do
@@ -2242,12 +2244,12 @@ type(datetime), intent(in)                         :: ReferenceTime
 
 ! Local declarations:
 integer(c_int64_t)                                 :: VarValue(JediToOpsLayoutMapping % NumJediObs)
-real(kind=c_double)                                :: MissingDouble
+integer(c_int64_t)                                 :: MissingInt64
 integer                                            :: iObs, iLevel, iJediObs, numLevels
 
 ! Body:
 
-MissingDouble = missing_value(0.0_c_double)
+MissingInt64 = missing_value(0_c_int64_t)
 
 if (obsspace_has(ObsSpace, JediVarGroup, JediVarName)) then
   ! Retrieve data from JEDI
@@ -2279,7 +2281,7 @@ if (obsspace_has(ObsSpace, JediVarGroup, JediVarName)) then
     do iLevel = 1, numLevels
       iJediObs = JediToOpsLayoutMapping % LocationsOrderedByRecord( &
         JediToOpsLayoutMapping % RecordStarts(iObs) + (iLevel - 1))
-      if (VarValue(iJediObs) /= MissingDouble) then
+      if (VarValue(iJediObs) /= MissingInt64) then
         Real2(iObs, iLevel) = VarValue(iJediObs)
       end if
     end do

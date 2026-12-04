@@ -23,6 +23,7 @@ namespace opsinputs {
 
 extern "C" {
 
+  /// Return offsets in seconds, or util::missingValue<int64_t>() for missing datetimes.
   void opsinputs_obsspace_get_db_datetime_offset_in_seconds_f(
       const ioda::ObsSpace &obsspace, const char *group, const char *vname,
       const util::DateTime &reference, const size_t &length, int64_t *offsets);

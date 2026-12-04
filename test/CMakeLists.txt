@@ -330,6 +330,12 @@ ADD_WRITER_TEST(NAME     varobswriter_083_VarField_level_lon
                 NAMELIST VarObsWriterNamelists_083_VarField_level_lon/Sonde.nl
                 DATA     078_VarField_theta.nc4)
 
+ADD_WRITER_TEST(NAME     varobswriter_unsuffixed_metadata_channels
+                LABELS   varobswriter varfield
+                YAML     varobswriter_unsuffixed_metadata_channels.yaml
+                NAMELIST VarObsWriterNamelists_unsuffixed_metadata_channels/Aircraft.nl
+                DATA     002_VarField_temperature_RadarZ.nc4)
+
 # MPI tests
 ADD_WRITER_TEST(NAME     varobswriter_002_VarField_temperature_RadarZ_MPI_1
                 LABELS   mpi varobswriter varfield
@@ -937,6 +943,11 @@ ADD_WRITER_TEST(NAME     cxwriter_ukvnamelist_radar_reflectivity
                 DATA     cx_ukvnamelist_radar_reflectivity.nc4 dummy.nc4)
 
 ### Tests of auxiliary classes
+
+ecbuild_add_test( TARGET  ${PROJECT_NAME}_fill_varnames_with_channels
+                  SOURCES mains/TestFillVarNamesWithChannels.F90
+                  LINKER_LANGUAGE ${OPSINPUTS_LINKER_LANGUAGE}
+                  LIBS    ${PROJECT_NAME} )
 
 list( APPEND opsinputs_test_input empty.yaml )
 ecbuild_add_test( TARGET  ${PROJECT_NAME}_mpiexceptionsynchronizer
