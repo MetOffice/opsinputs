@@ -23,6 +23,7 @@
 #include "ufo/GeoVaLs.h"
 #include "ufo/ObsDiagnostics.h"
 #include "ufo/ObsOperatorBase.h"
+#include "ufo/ObsTraits.h"
 
 namespace opsinputs {
 namespace test {
