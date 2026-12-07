@@ -235,4 +235,8 @@ INTEGER, PARAMETER :: StashItem_p_unslanted = 80004            ! Potential tempe
 INTEGER, PARAMETER :: stashcode_cha = 999998
 INTEGER, PARAMETER :: stashcode_mss = 999999
 
+CONTAINS
+
+INCLUDE 'OpsFn_StashNumToName.inc'
+
 END MODULE OpsMod_Stash

@@ -599,14 +599,18 @@ integer                              :: i
 character(len=max_varname_length)    :: GeoVarName
 integer                              :: DustBinIndex
 character                            :: DustBinIndexStr
-character(len=80)                    :: ErrorMessage
+integer                              :: NumUnrecognized
+character(len=80)                    :: UnrecTable(MaxModelCodes + 3)
 character(len=*), parameter          :: RoutineName = "opsinputs_cxwriter_addrequiredgeovars"
 
 ! Body:
 call Ops_ReadCXControlNL(self % obsgroup, CxFields, BGECall = .false._8, ops_call = .false._8)
 
+NumUnrecognized = 0
+
 do i = 1, size(CxFields)
   CxField = CxFields(i)
+  if (CxField == IMDI) cycle
   GeoVarName = opsinputs_cxfields_unknown
 
   select case (CxField)
@@ -776,8 +780,9 @@ do i = 1, size(CxFields)
         GeoVarName = opsinputs_cxfields_dustp_start // DustBinIndexStr // opsinputs_cxfields_dustp_end
       end if
     case default
-      write (ErrorMessage, '("Stash code not recognized: ",I0)') CxField
-      call gen_warn(RoutineName, ErrorMessage)
+      NumUnrecognized = NumUnrecognized + 1
+      write (UnrecTable(NumUnrecognized + 3), "(I8,2X,A)") &
+        CxField, trim(OpsFn_StashNumToName(CxField))
       continue
 
   end select
@@ -786,6 +791,13 @@ do i = 1, size(CxFields)
     call geovars % push_back(GeoVarName)
   end if
 end do
+
+if (NumUnrecognized > 0) then
+  UnrecTable(1) = "Unrecognized Stash codes:"
+  write (UnrecTable(2), "(A8,2X,A)") "Code", "Name"
+  UnrecTable(3) = "----------------------------------------"
+  call gen_warn(RoutineName, UnrecTable(1:NumUnrecognized + 3))
+end if
 
 end subroutine opsinputs_cxwriter_addrequiredgeovars
 
@@ -889,7 +901,8 @@ type(CX_type), intent(inout)                          :: Cx
 
 ! Local declarations:
 character(len=*), parameter             :: RoutineName = "opsinputs_cxwriter_populatecx"
-character(len=80)                       :: ErrorMessage
+character(len=80)                       :: UnrecTable(MaxModelCodes + 3)
+integer                                 :: NumUnrecognized
 
 integer(integer64)                      :: CxFields(MaxModelCodes), CxField
 integer                                 :: iCxField
@@ -908,8 +921,11 @@ if (self % JediToOpsLayoutMapping % ConvertRecordsToMultilevelObs) then
     ReportFlags, self % JediToOpsLayoutMapping)
 end if
 
+NumUnrecognized = 0
+
 do iCxField = 1, size(CxFields)
   CxField = CxFields(iCxField)
+  if (CxField == IMDI) cycle
   select case (CxField)
 
     ! Surface variables
@@ -1290,11 +1306,20 @@ do iCxField = 1, size(CxFields)
           self % JediToOpsLayoutMapping, self % hofx, self % varnames)
       end if
     case default
-      write (ErrorMessage, '("Stash code not recognized: ",I0)') CxField
-      call gen_warn(RoutineName, ErrorMessage)
+      NumUnrecognized = NumUnrecognized + 1
+      write (UnrecTable(NumUnrecognized + 3), "(I8,2X,A)") &
+        CxField, trim(OpsFn_StashNumToName(CxField))
       continue
   end select
 end do
+
+if (NumUnrecognized > 0) then
+  UnrecTable(1) = "Unrecognized Stash codes:"
+  write (UnrecTable(2), "(A8,2X,A)") "Code", "Name"
+  UnrecTable(3) = "----------------------------------------"
+  call gen_warn(RoutineName, UnrecTable(1:NumUnrecognized + 3))
+end if
+
 end subroutine opsinputs_cxwriter_populatecx
 
 ! ------------------------------------------------------------------------------

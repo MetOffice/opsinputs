@@ -18,7 +18,7 @@ SAVE
 
 ! Public declarations:
 
-CHARACTER(len=*), PARAMETER  :: DefaultDocURL = "http://www-nwp/~opsrc/OPS/view/dev/doc"
+CHARACTER(len=*), PARAMETER  :: DefaultDocURL = ""
 
 INTEGER                      :: RunType
 INTEGER, PARAMETER           :: RunType_Main = 1
