@@ -16,6 +16,7 @@
 
 #include "oops/util/DateTime.h"
 #include "oops/util/Duration.h"
+#include "oops/util/missingValues.h"
 
 namespace opsinputs {
 
@@ -30,8 +31,11 @@ void opsinputs_obsspace_get_db_datetime_offset_in_seconds_f(
   std::vector<util::DateTime> datetimes(length, util::DateTime("0000-01-01T00:00:00Z"));
   obsspace.get_db(std::string(group), std::string(vname), datetimes);
 
+  const util::DateTime &missingDateTime = util::missingValue<util::DateTime>();
+  const int64_t missingInt64 = util::missingValue<int64_t>();
   for (std::size_t i = 0; i < length; i++) {
-    offsets[i] = (datetimes[i] - reference).toSeconds();
+    offsets[i] = datetimes[i] == missingDateTime ? missingInt64
+                                               : (datetimes[i] - reference).toSeconds();
   }
 }
 
