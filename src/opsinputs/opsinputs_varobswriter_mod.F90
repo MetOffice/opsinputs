@@ -608,25 +608,38 @@ type(oops_variables), intent(inout)      :: geovars
 ! Local declarations:
 integer(integer64)                       :: VarFields(ActualMaxVarfield)
 integer                                  :: i
-character(len=80)                        :: ErrorMessage
+integer                                  :: NumUnrecognized
+character(len=80)                        :: UnrecTable(ActualMaxVarfield + 3)
 character(len=*), parameter              :: RoutineName = "opsinputs_varobswriter_addrequiredgeovars"
 
 ! Body:
 VarBC = self % OutputVarBCPredictors
 call Ops_ReadVarobsControlNL(self % obsgroup, VarFields)
 
+NumUnrecognized = 0
+
 do i = 1, size(VarFields)
+  if (VarFields(i) == IMDI) cycle
+
   select case (VarFields(i))
   case (VarField_modelsurface)
     ! TODO(someone): "land_type_index" may not be the right geoval to use. If it isn't, change it
     ! here and in opsinputs_varobswriter_populateobservations.
     call geovars % push_back("land_type_index")
   case default
-    write (ErrorMessage, '("Varfield not recognized: ",I0)') VarFields(i)
-    call gen_warn(RoutineName, ErrorMessage)
+    NumUnrecognized = NumUnrecognized + 1
+    write (UnrecTable(NumUnrecognized + 3), "(I8,2X,A)") &
+      VarFields(i), trim(OpsFn_VarFieldNumToName(VarFields(i)))
     continue
   end select
 end do
+
+if (NumUnrecognized > 0) then
+  UnrecTable(1) = "Unrecognized Varfield codes:"
+  write (UnrecTable(2), "(A8,2X,A)") "Code", "Name"
+  UnrecTable(3) = "----------------------------------------"
+  call gen_warn(RoutineName, UnrecTable(1:NumUnrecognized + 3))
+end if
 
 end subroutine opsinputs_varobswriter_addrequiredgeovars
 

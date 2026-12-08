@@ -17,7 +17,7 @@ IMPLICIT NONE
 
 INTEGER, PARAMETER                 :: LenDocumentationURL = 100
 CHARACTER(len=LenDocumentationURL) :: DocumentationURL = "."
-LOGICAL                            :: ProduceHTML = .TRUE.
+LOGICAL                            :: ProduceHTML = .FALSE.
 INTEGER                            :: mype = 0 ! This processor's number:  0 <= mype < NPROC.
 INTEGER                            :: nproc = 1  ! Number of processors
 INTEGER                            :: GlobalGroup = IMDI ! Never used if not running MPI
