@@ -950,7 +950,8 @@ ecbuild_add_test( TARGET  ${PROJECT_NAME}_copyobsoperator
                   SOURCES mains/TestCopyObsOperator.cc
                   ARGS    "testinput/copyobsoperator.yaml"
                   ENVIRONMENT OOPS_TRAPFPE=1
-                  MPI     1)
+                  MPI     1
+                  LIBS    ${PROJECT_NAME} )
 
 ecbuild_add_test( TARGET  ${PROJECT_NAME}_fill_varnames_with_channels
                   SOURCES mains/TestFillVarNamesWithChannels.F90
