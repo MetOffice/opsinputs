@@ -133,10 +133,15 @@ Copying precomputed H(x)
 -----------------------
 
 The `CopyObsOperator` observation operator copies precomputed values from the
-lowercase `hofx` group in the ObsSpace into the simulated H(x) vector used by OPS.
+lowercase `hofx` group in the ObsSpace into the simulated H(x) vector used by JEDI.
 It uses the `simulated variables` list (the assimilated variables), including any
 selected channels, and requires no GeoVaLs. Missing values are preserved; an absent
 `hofx/<variable>` raises an error rather than falling back to observed values.
+
+This is for use in the cx creation task used with LFRic-VAR where JOPA has been run and 
+the engl cx creation task takes output from JOPA and the LFRic background from an ensemble
+member and generates varobs and cx files.  The varobs files from the 000 member are passed to
+VAR along with the cx files from each ensemble member.
 
 ```yaml
 obs space:
