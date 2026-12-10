@@ -30,9 +30,8 @@ namespace test {
 
 CASE("opsinputs/CopyObsOperator") {
   opsinputs::instantiateObsOperatorFactory();
-  opsinputs::instantiateObsOperatorFactory();
 
-  const auto &config = ::test::TestEnvironment::config();
+  const auto &config = eckit::testing::TestEnvironment::config();
   for (const auto &obsConfig : config.getSubConfigurations("observations")) {
     ioda::ObsSpace obsSpace(obsConfig.getSubConfiguration("obs space"), oops::mpi::world(),
                           util::TimeWindow(config.getSubConfiguration("time window")),
@@ -40,7 +39,9 @@ CASE("opsinputs/CopyObsOperator") {
     auto params = ufo::ObsOperatorFactory::createParameters("CopyObsOperator");
     params->validateAndDeserialize(obsConfig.getSubConfiguration("obs operator"));
     std::unique_ptr<ufo::ObsOperatorBase> op(ufo::ObsOperatorFactory::create(obsSpace, *params));
+    // The operator reads existing HofX, so it should not require any GeoVaLs.
     EXPECT_EQUAL(op->requiredVars().size(), 0);
+    // Every assimilated variable should be included in the simulated output.
     EXPECT_EQUAL(op->simulatedVars(), obsSpace.assimvariables());
 
     const auto locations = op->locations();
@@ -48,6 +49,7 @@ CASE("opsinputs/CopyObsOperator") {
     ufo::ObsDiagnostics diagnostics(obsSpace, locations, oops::ObsVariables());
     ioda::ObsDataVector<int> flags(obsSpace, obsSpace.assimvariables());
     ioda::ObsVector hofx(obsSpace);
+    // Simulation must fail when the input HofX group is absent.
     EXPECT_THROWS(op->simulateObs(geovals, hofx, diagnostics, flags));
 
     const auto &variables = obsSpace.assimvariables().variables();
@@ -60,12 +62,14 @@ CASE("opsinputs/CopyObsOperator") {
                                     ? util::missingValue<double>() : values[jloc]);
       }
       obsSpace.put_db("hofx", variables[jvar], values);
+      // Simulation must fail until HofX is present for every assimilated variable.
       if (jvar + 1 < variables.size())
         EXPECT_THROWS(op->simulateObs(geovals, hofx, diagnostics, flags));
     }
 
     hofx.ones();
     op->simulateObs(geovals, hofx, diagnostics, flags);
+    // The output should copy each input HofX value, preserving missing values.
     for (size_t jloc = 0; jloc < hofx.nlocs(); ++jloc) {
       for (size_t jvar = 0; jvar < hofx.nvars(); ++jvar) {
         EXPECT_EQUAL(hofx[jloc * hofx.nvars() + jvar], expected[jvar][jloc]);
