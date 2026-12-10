@@ -31,7 +31,7 @@ namespace test {
 CASE("opsinputs/CopyObsOperator") {
   opsinputs::instantiateObsOperatorFactory();
 
-  const auto &config = eckit::testing::TestEnvironment::config();
+  const auto &config = ::test::TestEnvironment::config();
   for (const auto &obsConfig : config.getSubConfigurations("observations")) {
     ioda::ObsSpace obsSpace(obsConfig.getSubConfiguration("obs space"), oops::mpi::world(),
                           util::TimeWindow(config.getSubConfiguration("time window")),
