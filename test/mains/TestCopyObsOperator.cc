@@ -39,7 +39,7 @@ CASE("opsinputs/CopyObsOperator") {
     auto params = ufo::ObsOperatorFactory::createParameters("CopyObsOperator");
     params->validateAndDeserialize(obsConfig.getSubConfiguration("obs operator"));
     std::unique_ptr<ufo::ObsOperatorBase> op(ufo::ObsOperatorFactory::create(obsSpace, *params));
-    // The operator reads existing HofX, so it should not require any GeoVaLs.
+    // The operator reads existing hofx, so it should not require any GeoVaLs.
     EXPECT_EQUAL(op->requiredVars().size(), 0);
     // Every assimilated variable should be included in the simulated output.
     EXPECT_EQUAL(op->simulatedVars(), obsSpace.assimvariables());
@@ -49,13 +49,15 @@ CASE("opsinputs/CopyObsOperator") {
     ufo::ObsDiagnostics diagnostics(obsSpace, locations, oops::ObsVariables());
     ioda::ObsDataVector<int> flags(obsSpace, obsSpace.assimvariables());
     ioda::ObsVector hofx(obsSpace);
-    // Simulation must fail when the input HofX group is absent.
+    // Simulation must fail when the input hofx group is absent.
     EXPECT_THROWS(op->simulateObs(geovals, hofx, diagnostics, flags));
 
     const auto &variables = obsSpace.assimvariables().variables();
     std::vector<std::vector<double>> expected(variables.size());
     for (size_t jvar = 0; jvar < variables.size(); ++jvar) {
       std::vector<float> values(obsSpace.nlocs());
+      // Assign values which include missing for second location and
+      // have a different value for each location
       for (size_t jloc = 0; jloc < values.size(); ++jloc) {
         values[jloc] = jloc == 1 ? util::missingValue<float>() : 100 * (jvar + 1) + jloc;
         expected[jvar].push_back(values[jloc] == util::missingValue<float>()
