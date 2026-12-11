@@ -155,12 +155,6 @@ obs operator:
   name: CopyObsOperator
 ```
 
-Applications linking `opsinputs` must include
-`opsinputs/instantiateObsOperatorFactory.h` and call
-`opsinputs::instantiateObsOperatorFactory()` before parsing observation-operator
-parameters or creating operators. This appends `CopyObsOperator` to UFO's available
-observation operators without replacing the existing ones. Repeated calls are safe.
-
 Development
 ===========
 

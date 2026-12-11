@@ -61,7 +61,8 @@ CASE("opsinputs/CopyObsOperator") {
       for (size_t jloc = 0; jloc < values.size(); ++jloc) {
         values[jloc] = jloc == 1 ? util::missingValue<float>() : 100 * (jvar + 1) + jloc;
         expected[jvar].push_back(values[jloc] == util::missingValue<float>()
-                                    ? util::missingValue<double>() : values[jloc]);
+                                    ? util::missingValue<double>()
+                                    : static_cast<double>(values[jloc]));
       }
       obsSpace.put_db("hofx", variables[jvar], values);
       // Simulation must fail until HofX is present for every assimilated variable.
