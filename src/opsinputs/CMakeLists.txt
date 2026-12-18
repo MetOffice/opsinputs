@@ -15,6 +15,8 @@ list(APPEND opsinputs_src_files
     opsinputs_cxwriter_mod.F90
     opsinputs_jeditoopslayoutmapping_mod.F90
     opsinputs_utils_mod.F90
+    CopyObsOperator.cc
+    CopyObsOperator.h
     CxWriter.cc
     CxWriter.h
     CxWriter.interface.h
@@ -23,6 +25,8 @@ list(APPEND opsinputs_src_files
     opsinputs_mpl_mod.F90
     instantiateObsFilterFactory.cc
     instantiateObsFilterFactory.h
+    instantiateObsOperatorFactory.cc
+    instantiateObsOperatorFactory.h
     LocalEnvironment.cc
     LocalEnvironment.h
     MPIExceptionSynchronizer.cc
